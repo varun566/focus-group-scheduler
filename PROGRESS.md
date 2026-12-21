@@ -92,6 +92,9 @@ phases and benchmark plan. "Human" items are explained in HUMAN_STEPS.md.
 - Phase 5: 56 of 56 Vitest and 7 of 7 Playwright tests pass. Terraform validates and 2 of 2 Terraform
   tests pass with a mock provider. The production image connected to a TLS-only Postgres with a trusted
   CA, and refused one with an unknown CA. Workflows pass actionlint but have not run on GitHub.
+- Final run from a fresh clone: lint, type check, 56 Vitest, 7 Playwright and 2 Terraform tests pass.
+  Coverage is 100% of lines and 89% of branches. Race: 0 overlaps, 25 created, 4975 conflicts. Local p95:
+  5.2 ms. Flaky tests: 0 in 50 runs of each suite. All results in `results/` come from this run.
 
 ## Open issues
 
@@ -101,4 +104,4 @@ phases and benchmark plan. "Human" items are explained in HUMAN_STEPS.md.
 
 ## Next step
 
-Final run from a clean state, then the steps in HUMAN_STEPS.md.
+The steps in HUMAN_STEPS.md, in order.

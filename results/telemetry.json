@@ -1,46 +1,42 @@
 {
-  "measuredAt": "2026-12-21T20:55:08.472Z",
-  "traceId": "f353f35f18d8e24b4fe982a9d4695014",
+  "measuredAt": "2026-12-21T21:05:27.786Z",
+  "traceId": "9564579966244a2ea2afbcc49ffa2163",
   "statuses": [
     201,
     409
   ],
   "spans": [
     {
-      "name": "POST /bookings",
-      "ms": 26.002458
-    },
-    {
       "name": "pg-pool.connect",
-      "ms": 7.880375
-    },
-    {
-      "name": "pg.connect",
-      "ms": 6.900958
+      "ms": 0.043083
     },
     {
       "name": "pg.query:WITH scheduler",
-      "ms": 2.868291
+      "ms": 0.766333
+    },
+    {
+      "name": "POST /bookings",
+      "ms": 1.677667
     },
     {
       "name": "pg-pool.connect",
-      "ms": 0.065084
+      "ms": 0.009833
     },
     {
       "name": "pg.query:SELECT scheduler",
-      "ms": 1.031459
-    },
-    {
-      "name": "POST /bookings",
-      "ms": 2.393375
+      "ms": 0.198166
     },
     {
       "name": "pg-pool.connect",
-      "ms": 0.164042
+      "ms": 0.039625
     },
     {
       "name": "pg.query:WITH scheduler",
-      "ms": 1.027041
+      "ms": 0.739791
+    },
+    {
+      "name": "POST /bookings",
+      "ms": 1.235125
     }
   ],
   "logs": [
@@ -50,5 +46,5 @@
     "request completed",
     "booking rejected"
   ],
-  "conflicts": 4
+  "conflicts": 4976
 }

@@ -11,16 +11,16 @@ against a mock provider, but it **has not been deployed**. See [HUMAN_STEPS.md](
 
 Measured on an Apple M4 Pro with the Docker stack in this repository. These are not AWS numbers.
 
-| Check                                     | Target         | Measured             | Source                                           |
-| ----------------------------------------- | -------------- | -------------------- | ------------------------------------------------ |
-| Double bookings in 5,000 attempts         | 0              | RACE_OVERLAPS        | [race.json](results/race.json)                   |
-| Race responses                            | only 201 / 409 | RACE_RESPONSES       | [race.json](results/race.json)                   |
-| p95 booking latency, 50 requests/s, local | under 150 ms   | LATENCY_P95          | [latency-local.json](results/latency-local.json) |
-| p95 booking latency on ECS                | under 150 ms   | **not measured yet** |                                                  |
-| Flaky tests, 50 local runs of each suite  | 0              | FLAKES               | [flakes.json](results/flakes.json)               |
-| Flaky tests, 500 nightly runs             | 0              | **not measured yet** |                                                  |
-| Database outage, local                    | recovers       | DRILL                | [drill-local.json](results/drill-local.json)     |
-| CloudWatch alarm drill                    | alarm fires    | **not done yet**     |                                                  |
+| Check                                     | Target         | Measured                                                                      | Source                                           |
+| ----------------------------------------- | -------------- | ----------------------------------------------------------------------------- | ------------------------------------------------ |
+| Double bookings in 5,000 attempts         | 0              | 0                                                                             | [race.json](results/race.json)                   |
+| Race responses                            | only 201 / 409 | 25 created, 4,975 conflicts, 0 other                                          | [race.json](results/race.json)                   |
+| p95 booking latency, 50 requests/s, local | under 150 ms   | 5.2 ms (3,001 bookings in 60 s)                                               | [latency-local.json](results/latency-local.json) |
+| p95 booking latency on ECS                | under 150 ms   | **not measured yet**                                                          |                                                  |
+| Flaky tests, 50 local runs of each suite  | 0              | 0 of 63 tests                                                                 | [flakes.json](results/flakes.json)               |
+| Flaky tests, 500 nightly runs             | 0              | **not measured yet**                                                          |                                                  |
+| Database outage, local                    | recovers       | error rate over 1% after 9.1 s, bookings work 0.5 s after the database starts | [drill-local.json](results/drill-local.json)     |
+| CloudWatch alarm drill                    | alarm fires    | **not done yet**                                                              |                                                  |
 
 The race makes 5,000 attempts, 500 at a time. It can create 25 bookings at most, because its 50 slots ask
 each of 5 moderators to be in two rooms at once.

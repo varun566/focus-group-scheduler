@@ -1,17 +1,17 @@
 {
-  "measuredAt": "2026-12-21T20:58:09.796Z",
+  "measuredAt": "2026-12-21T21:05:24.038Z",
   "environment": "local Docker stack on Apple M4 Pro, not AWS",
   "requests": 3001,
-  "requestsPerSecond": 50.01310080259778,
+  "requestsPerSecond": 50.01353314460135,
   "created": 3001,
   "notCreated": 0,
   "dropped": 0,
-  "durationSeconds": 60.004277916,
+  "durationSeconds": 60.003759209,
   "latencyMs": {
-    "median": 3.044166,
-    "p95": 5.389208,
-    "p99": 7.379791,
-    "max": 11.479292
+    "median": 2.607708,
+    "p95": 5.191333,
+    "p99": 6.976291,
+    "max": 12.961791
   },
   "targetP95Ms": 150
 }
