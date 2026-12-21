@@ -1,23 +1,18 @@
 # Human steps
 
-These need your accounts, your money, your judgment, or real time passing. None of them has been done.
-Do them in this order.
+These need your accounts, your money, your judgment, or real time passing. Step 1 is
+done. The rest are not. Do them in this order.
 
-## 1. Push to GitHub
+## 1. Push to GitHub (done 2026-12-21)
 
-Create the repository and push. CI runs by itself on the first push.
-
-```bash
-gh repo create focus-group-scheduler --public --source . --push
-```
-
-Check that all three CI jobs pass: `gh run watch`.
+The repository is public, and all three CI jobs passed on the [first push](https://github.com/varun566/focus-group-scheduler/actions/runs/50899544920).
 
 ## 2. Collect 10 nights of flake results
 
 The nightly job runs at 07:00 UTC on the default branch. Each night is 50 runs of each suite.
 
-1. Start one by hand to prove that it works: `gh workflow run nightly-flakes.yml`.
+1. Done 2026-12-21: a [run started by hand](https://github.com/varun566/focus-group-scheduler/actions/runs/50900381986) had 0 flaky tests in 50 runs of each suite.
+   It proves that the job works. It does not count as one of the 10 nights.
 2. After 10 nights, read the results: `gh run list --workflow nightly-flakes.yml`. Each run has a
    `flakes.json` in its artifacts.
 3. If the job opens an issue, write the root cause in it, fix it, and add both to the README.

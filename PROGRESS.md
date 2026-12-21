@@ -91,10 +91,13 @@ phases and benchmark plan. "Human" items are explained in HUMAN_STEPS.md.
   tests. The race had 0 overlaps in 4 of 4 runs, with no deadlocks.
 - Phase 5: 56 of 56 Vitest and 7 of 7 Playwright tests pass. Terraform validates and 2 of 2 Terraform
   tests pass with a mock provider. The production image connected to a TLS-only Postgres with a trusted
-  CA, and refused one with an unknown CA. Workflows pass actionlint but have not run on GitHub.
+  CA, and refused one with an unknown CA. Workflows pass actionlint.
 - Final run from a fresh clone: lint, type check, 56 Vitest, 7 Playwright and 2 Terraform tests pass.
   Coverage is 100% of lines and 89% of branches. Race: 0 overlaps, 25 created, 4975 conflicts. Local p95:
   5.2 ms. Flaky tests: 0 in 50 runs of each suite. All results in `results/` come from this run.
+- On GitHub: all three CI jobs pass ([run](https://github.com/varun566/focus-group-scheduler/actions/runs/50899544920)). The flake job, started by hand, had 0
+  flaky tests in 50 runs of each suite and took about 9 minutes ([run](https://github.com/varun566/focus-group-scheduler/actions/runs/50900381986)). No scheduled
+  night has run yet.
 
 ## Open issues
 
@@ -104,4 +107,4 @@ phases and benchmark plan. "Human" items are explained in HUMAN_STEPS.md.
 
 ## Next step
 
-The steps in HUMAN_STEPS.md, in order.
+Step 2 onward in HUMAN_STEPS.md, in order.
