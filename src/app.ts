@@ -14,7 +14,9 @@ import { facilityDate } from "./time";
 const MAX_INT = 2_147_483_647; // Postgres int, so larger ids fail validation, not the query
 const id = { type: "integer", minimum: 1, maximum: MAX_INT };
 const idParams = { type: "object", properties: { id } };
-const date = { type: "string", format: "date" };
+// Year 0 is a valid date to the format check, but Postgres has no such year.
+const pattern = "^(?!0000)";
+const date = { type: "string", format: "date", pattern };
 
 const bookingSchema = {
   body: {
@@ -25,8 +27,8 @@ const bookingSchema = {
       roomId: id,
       moderatorId: id,
       // date-time requires an offset, so every accepted time is an exact instant.
-      start: { type: "string", format: "date-time" },
-      end: { type: "string", format: "date-time" },
+      start: { type: "string", format: "date-time", pattern },
+      end: { type: "string", format: "date-time", pattern },
     },
   },
   headers: {
@@ -89,7 +91,8 @@ export function buildApp(db: Db, logger?: FastifyBaseLogger) {
     "/bookings",
     { schema: bookingSchema },
     async (req, reply) => {
-      if (Date.parse(req.body.start) >= Date.parse(req.body.end)) {
+      // Written this way round so that a time Date cannot parse is rejected too.
+      if (!(Date.parse(req.body.start) < Date.parse(req.body.end))) {
         return reply
           .code(400)
           .send({ error: "invalid_request", message: "end must be after start" });

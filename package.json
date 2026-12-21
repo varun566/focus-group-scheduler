@@ -24,6 +24,7 @@
     "test:flakes": "scripts/flake-loop.sh",
     "bench:race": "scripts/bench.sh race",
     "bench:latency": "scripts/bench.sh latency",
+    "demo": "node scripts/demo.js",
     "drill": "node scripts/drill.js"
   },
   "dependencies": {

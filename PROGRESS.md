@@ -108,8 +108,6 @@ phases and benchmark plan. "Human" items are explained in HUMAN_STEPS.md.
 
 ## Open issues
 
-- `date=0000-01-01` on either schedule returns 500 instead of 400.
-
 - During the race, k6 sees a p95 between 0.65 and 1.4 s, while the app's own p95 is 67 ms. The rest is
   time before the app handles the request, as 500 clients connect to one process at once. At a
   steady 50 requests per second the p95 is about 5 ms.

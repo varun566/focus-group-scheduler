@@ -61,6 +61,8 @@ describe("POST /bookings", () => {
     ["a time without an offset", { ...slot, start: "2026-12-01T14:00:00" }],
     ["an end before the start", { ...slot, end: "2026-12-01T13:00:00Z" }],
     ["a zero-length booking", { ...slot, end: slot.start }],
+    ["the year 0", { ...slot, start: "0000-01-01T14:00:00Z" }],
+    ["a leap second, which Date cannot parse", { ...slot, end: "2026-12-31T23:59:60Z" }],
     ["an id too large for Postgres", { ...slot, roomId: 3_000_000_000 }],
   ])("returns 400 for %s", async (_name, body) => {
     const res = await book(body);
@@ -143,6 +145,11 @@ describe("GET /facilities/:id/schedule", () => {
     await book({ ...slot, start: "2026-12-02T03:00:00Z", end: "2026-12-02T04:00:00Z" });
     expect((await scheduled("/facilities/1/schedule?date=2026-12-01")).bookings).toHaveLength(1);
     expect((await scheduled("/facilities/1/schedule?date=2026-12-02")).bookings).toHaveLength(0);
+  });
+
+  it("returns 400 for the year 0", async () => {
+    const res = await app.inject("/facilities/1/schedule?date=0000-01-01");
+    expect(res.statusCode).toBe(400);
   });
 
   it("defaults to today at the facility, using the frozen clock", async () => {
@@ -234,6 +241,7 @@ describe("GET /moderators/:id/schedule", () => {
     ["an offset, which Postgres reads with the sign reversed", "?tz=%2B05:00"],
     ["an abbreviation, which Postgres reads without daylight saving time", "?tz=CET"],
     ["a date that does not exist", "?date=2026-02-30"],
+    ["the year 0", "?date=0000-01-01"],
   ])("returns 400 for %s", async (_name, query) => {
     const res = await get(query);
     expect(res.statusCode).toBe(400);

@@ -50,6 +50,7 @@ Send it again and you get the same booking. Send it with another key and you get
 | `npm run test:api`      | Playwright API tests against a real server              |
 | `npm run bench:race`    | 5,000 attempts on 50 slots, then counts overlaps        |
 | `npm run bench:latency` | 50 requests per second for 60 seconds                   |
+| `npm run demo`          | A guided demo. Press Enter for each step.               |
 | `npm run drill`         | Stops the database and checks detection and recovery    |
 | `npm run test:flakes`   | Both suites 50 times. Set `JOBS=5` to run five at once. |
 | `npm run stack:down`    | Stops everything                                        |
