@@ -1,0 +1,26 @@
+import { defineConfig } from "@playwright/test";
+import { urlFor } from "./test/test-database";
+
+// The flake loop runs several copies at once, each with its own port and database.
+const port = Number(process.env.API_TEST_PORT ?? 3110);
+const database = `scheduler_api_${port}`; // teardown.ts drops it
+
+export default defineConfig({
+  testDir: "test/api",
+  globalTeardown: "./test/api/teardown.ts",
+  fullyParallel: true,
+  // A retry would hide exactly the flakiness this project measures.
+  retries: 0,
+  forbidOnly: Boolean(process.env.CI),
+  reporter: "list",
+  use: { baseURL: `http://localhost:${port}` },
+  webServer: {
+    command:
+      `node --import tsx test/api/create-database.ts ${database} && ` +
+      `DATABASE_URL=${urlFor(database)} exec node --import tsx src/server.ts`,
+    url: `http://localhost:${port}/readyz`,
+    env: { PORT: String(port), TZ: "UTC", LOG_LEVEL: "warn" },
+    reuseExistingServer: false,
+    gracefulShutdown: { signal: "SIGTERM", timeout: 5_000 },
+  },
+});

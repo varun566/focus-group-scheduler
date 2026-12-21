@@ -1,0 +1,19 @@
+{
+  "measuredAt": "2026-12-21T20:59:02.559Z",
+  "environment": "local Docker stack with Prometheus, not CloudWatch",
+  "condition": "5xx rate above 1% over 30 seconds",
+  "errorRateBefore": 0,
+  "secondsToAlarm": 9.593,
+  "duringOutage": {
+    "healthz": 200,
+    "readyz": 500
+  },
+  "secondsToRecover": 0.52,
+  "secondsToClear": 28.808,
+  "bookingFailuresWithReasonError": 75,
+  "appRestarted": false,
+  "responses": {
+    "201": 186,
+    "500": 74
+  }
+}

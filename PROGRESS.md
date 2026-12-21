@@ -7,7 +7,7 @@
 | 1 Schema                      | done        |
 | 2 Booking API                 | done        |
 | 3 Observability               | done        |
-| 4 Testing, load and flakes    | not started |
+| 4 Testing, load and flakes    | done        |
 | 5 AWS deployment and workflow | not started |
 
 ## Definition of Done
@@ -20,10 +20,10 @@ phases and benchmark plan. "Human" items are explained in HUMAN_STEPS.md.
 - [x] Idempotency keys make retries safe
 - [x] Traces, metrics and logs visible locally, `trace_id` on request logs
 - [x] A runbook for each of the 3 alarms
-- [ ] Vitest and Playwright pass, coverage at least 80%
-- [ ] k6 race: 5,000 attempts, 0 overlaps, 409 count recorded
-- [ ] Nightly flake workflow written, 50-run loop proven locally
-- [ ] Local latency and local failure drill measured
+- [x] Vitest and Playwright pass, coverage at least 80%
+- [x] k6 race: 5,000 attempts, 0 overlaps, 409 count recorded
+- [x] Nightly flake workflow written, 50-run loop proven locally
+- [x] Local latency and local failure drill measured
 - [ ] Terraform for VPC, ECS, ALB, RDS, Secrets Manager and 3 alarms validates
 - [ ] CI, PR template and README
 - [ ] Human: deploy to AWS, measure latency, run the alarm drill, destroy
@@ -59,6 +59,18 @@ phases and benchmark plan. "Human" items are explained in HUMAN_STEPS.md.
     app. Only the booking failure alarm needs the app's own metric.
 12. **Telemetry is off unless `OTEL_EXPORTER_OTLP_ENDPOINT` is set,** so the app and tests run
     without a collector.
+13. **The k6 race script uses `iterationInTest`.** The spec uses `__ITER`, which counts separately for
+    each virtual user, so it would reach only about 10 of the 50 slots.
+14. **The race can create at most 25 bookings, not 50.** In the spec's slots, 5 moderators are each
+    asked to be in 2 rooms at the same hour, for 5 hours.
+15. **"5,000 concurrent attempts" means 5,000 attempts, 500 at a time.** That is what the spec's k6
+    options do.
+16. **Tests that cannot share a transaction.** Playwright tests go through HTTP, and the concurrency
+    tests need real commits. They get their own database, and each API test uses its own room and
+    moderator.
+17. **k6 runs inside the Docker network,** so port forwarding does not affect the numbers.
+18. **The flake loop also covers Playwright,** and a missing or crashed run counts as a failure.
+    Locally it can run in parallel (`JOBS=5`). The nightly job runs one at a time.
 
 ## Test results
 
@@ -68,11 +80,15 @@ phases and benchmark plan. "Human" items are explained in HUMAN_STEPS.md.
 - Phase 3: 47 of 47 Vitest tests pass. `npm run check:telemetry` found one request in Tempo, Loki
   and Prometheus (`results/telemetry.json`). The ADOT collector ran the real configuration locally
   and produced the right CloudWatch records. Delivery to X-Ray and CloudWatch is not tested yet.
+- Phase 4: 53 of 53 Vitest and 7 of 7 Playwright tests pass. 50 local runs of each suite had 0 flaky
+  tests. The race had 0 overlaps in 4 of 4 runs, with no deadlocks.
 
 ## Open issues
 
-None.
+- During the race, k6 sees a p95 between 0.65 and 1.4 s, while the app's own p95 is 67 ms. The rest is
+  time before the app handles the request, as 500 clients connect to one process at once. At a
+  steady 50 requests per second the p95 is about 5 ms.
 
 ## Next step
 
-Phase 4: testing, load and flakes.
+Phase 5: AWS deployment and the agent workflow.

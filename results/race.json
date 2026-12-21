@@ -1,0 +1,17 @@
+{
+  "measuredAt": "2026-12-21T20:59:17.926Z",
+  "environment": "local Docker stack on Apple M4 Pro, not AWS",
+  "attempts": 5000,
+  "concurrentClients": 500,
+  "created": 25,
+  "conflicts": 4975,
+  "unexpected": 0,
+  "durationSeconds": 1.100911667,
+  "latencyMs": {
+    "median": 39.959520499999996,
+    "p95": 671.2729166999998,
+    "p99": 1011.56215409
+  },
+  "overlaps": 0,
+  "bookingsInDatabase": 25
+}

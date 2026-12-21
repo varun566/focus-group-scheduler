@@ -2,6 +2,8 @@ name: focus-group-scheduler
 services:
   db:
     image: postgres:16-alpine
+    # The flake loop runs many copies of the tests at once.
+    command: postgres -c max_connections=300
     environment:
       POSTGRES_USER: scheduler
       POSTGRES_PASSWORD: scheduler # local throwaway database only
@@ -34,3 +36,8 @@ services:
       - "127.0.0.1:9091:9090"
       - "127.0.0.1:3200:3200"
       - "127.0.0.1:3100:3100"
+  k6: # inside the Docker network, so port forwarding does not affect the numbers
+    image: grafana/k6
+    profiles: ["load"]
+    environment: { BASE: "http://app:3000" }
+    volumes: ["./load:/load:ro"]

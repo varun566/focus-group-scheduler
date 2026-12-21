@@ -19,7 +19,12 @@
     "stack:down": "docker compose --profile otel down",
     "check:telemetry": "node scripts/check-telemetry.js",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "test:api": "playwright test",
+    "test:flakes": "scripts/flake-loop.sh",
+    "bench:race": "scripts/bench.sh race",
+    "bench:latency": "scripts/bench.sh latency",
+    "drill": "node scripts/drill.js"
   },
   "dependencies": {
     "@opentelemetry/api": "^1.10.0",
