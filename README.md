@@ -111,7 +111,7 @@ carries the `trace_id`. The runbooks are in [docs/runbooks](docs/runbooks).
 
 - There is no login, so Terraform refuses to open the load balancer to the whole internet.
 - All facilities, rooms and moderators are synthetic, from [src/seed.ts](src/seed.ts).
-- The load balancer uses plain HTTP, because HTTPS needs a domain name.
+- The load balancer uses plain HTTP by default, because HTTPS needs a domain name. Setting `certificate_arn` to an existing ACM certificate turns on HTTPS, which has not been tried on AWS yet.
 - When 500 clients connect at the same instant, some wait about a second before the app gets to them.
 
 More detail is in [PROGRESS.md](PROGRESS.md), including every decision that differs from the build plan.
