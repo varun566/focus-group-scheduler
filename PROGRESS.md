@@ -2,13 +2,13 @@
 
 ## Status
 
-| Phase                         | State       |
-| ----------------------------- | ----------- |
-| 1 Schema                      | done        |
-| 2 Booking API                 | done        |
-| 3 Observability               | done        |
-| 4 Testing, load and flakes    | done        |
-| 5 AWS deployment and workflow | not started |
+| Phase                         | State                   |
+| ----------------------------- | ----------------------- |
+| 1 Schema                      | done                    |
+| 2 Booking API                 | done                    |
+| 3 Observability               | done                    |
+| 4 Testing, load and flakes    | done                    |
+| 5 AWS deployment and workflow | code done, not deployed |
 
 ## Definition of Done
 
@@ -24,8 +24,8 @@ phases and benchmark plan. "Human" items are explained in HUMAN_STEPS.md.
 - [x] k6 race: 5,000 attempts, 0 overlaps, 409 count recorded
 - [x] Nightly flake workflow written, 50-run loop proven locally
 - [x] Local latency and local failure drill measured
-- [ ] Terraform for VPC, ECS, ALB, RDS, Secrets Manager and 3 alarms validates
-- [ ] CI, PR template and README
+- [x] Terraform for VPC, ECS, ALB, RDS, Secrets Manager and 3 alarms validates
+- [x] CI, PR template and README
 - [ ] Human: deploy to AWS, measure latency, run the alarm drill, destroy
 - [ ] Human: 10 nights of flake runs (500 runs)
 - [ ] Human: parallel agents in worktrees, with diffs reviewed and PRs opened
@@ -71,6 +71,13 @@ phases and benchmark plan. "Human" items are explained in HUMAN_STEPS.md.
 17. **k6 runs inside the Docker network,** so port forwarding does not affect the numbers.
 18. **The flake loop also covers Playwright,** and a missing or crashed run counts as a failure.
     Locally it can run in parallel (`JOBS=5`). The nightly job runs one at a time.
+19. **RDS creates and stores the database password.** `manage_master_user_password` keeps it in Secrets
+    Manager and out of the Terraform state.
+20. **The load balancer is not open to everyone.** The API has no login, so `allowed_cidrs` has no
+    default and refuses `0.0.0.0/0`.
+21. **No deployment from here.** It needs an AWS account and costs money, so it is in HUMAN_STEPS.md.
+22. **One agent built this, one phase at a time,** as instructed. The parallel worktree workflow is still
+    to be done, with real reviews.
 
 ## Test results
 
@@ -82,6 +89,9 @@ phases and benchmark plan. "Human" items are explained in HUMAN_STEPS.md.
   and produced the right CloudWatch records. Delivery to X-Ray and CloudWatch is not tested yet.
 - Phase 4: 53 of 53 Vitest and 7 of 7 Playwright tests pass. 50 local runs of each suite had 0 flaky
   tests. The race had 0 overlaps in 4 of 4 runs, with no deadlocks.
+- Phase 5: 56 of 56 Vitest and 7 of 7 Playwright tests pass. Terraform validates and 2 of 2 Terraform
+  tests pass with a mock provider. The production image connected to a TLS-only Postgres with a trusted
+  CA, and refused one with an unknown CA. Workflows pass actionlint but have not run on GitHub.
 
 ## Open issues
 
@@ -91,4 +101,4 @@ phases and benchmark plan. "Human" items are explained in HUMAN_STEPS.md.
 
 ## Next step
 
-Phase 5: AWS deployment and the agent workflow.
+Final run from a clean state, then the steps in HUMAN_STEPS.md.
