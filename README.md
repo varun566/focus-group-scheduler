@@ -58,14 +58,15 @@ The benchmarks clear the bookings in the local database first.
 
 ## API
 
-| Request                              | Answers                                                                                                |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------ |
-| `POST /bookings`                     | 201 created or replayed, 409 slot taken, 400 bad input, 422 unknown room or moderator, or a reused key |
-| `GET /bookings/:id`                  | 200, 404                                                                                               |
-| `POST /bookings/:id/cancel`          | 200, 404. The slot is free again at once.                                                              |
-| `GET /facilities`                    | Facilities and their rooms                                                                             |
-| `GET /facilities/:id/schedule?date=` | One day in the facility's time zone. The default is today there.                                       |
-| `GET /healthz`, `GET /readyz`        | Process is up, database is reachable                                                                   |
+| Request                                  | Answers                                                                                                |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `POST /bookings`                         | 201 created or replayed, 409 slot taken, 400 bad input, 422 unknown room or moderator, or a reused key |
+| `GET /bookings/:id`                      | 200, 404                                                                                               |
+| `POST /bookings/:id/cancel`              | 200, 404. The slot is free again at once.                                                              |
+| `GET /facilities`                        | Facilities and their rooms                                                                             |
+| `GET /facilities/:id/schedule?date=`     | One day in the facility's time zone. The default is today there.                                       |
+| `GET /moderators/:id/schedule?date=&tz=` | One day of a moderator's bookings at all facilities, 400, 404. The defaults are today and `UTC`.       |
+| `GET /healthz`, `GET /readyz`            | Process is up, database is reachable                                                                   |
 
 ## How it works
 
@@ -90,7 +91,9 @@ same key with a different request returns 422.
 
 **Time zones.** Times are stored as instants and must arrive with an offset, so 01:30 on the night the
 clocks go back is never ambiguous. Facility time is used only for display and for deciding where a
-facility's day starts and ends, including days of 23 and 25 hours.
+facility's day starts and ends, including days of 23 and 25 hours. A moderator
+works in several zones, so `tz` sets the day for their schedule: `UTC` or a name such as
+`America/New_York`. Offsets and short names such as `CET` are rejected.
 
 **Observability.** Every request is one trace with its database spans, and each log line of the request
 carries the `trace_id`. The runbooks are in [docs/runbooks](docs/runbooks).
