@@ -1,0 +1,7 @@
+dist
+coverage
+results
+node_modules
+test-results
+package-lock.json
+infra/.terraform

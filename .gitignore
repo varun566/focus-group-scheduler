@@ -1,0 +1,18 @@
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+.env
+.env.*
+!.env.example
+*.tfstate*
+.terraform/
+*.tfvars
+!*.tfvars.example
+*.pem
+.DS_Store
+# raw per-run output; only summaries are committed
+results/raw/
+results/run-*.json
+results/pw-run-*.json
