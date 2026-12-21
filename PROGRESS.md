@@ -5,7 +5,7 @@
 | Phase                         | State       |
 | ----------------------------- | ----------- |
 | 1 Schema                      | done        |
-| 2 Booking API                 | not started |
+| 2 Booking API                 | done        |
 | 3 Observability               | not started |
 | 4 Testing, load and flakes    | not started |
 | 5 AWS deployment and workflow | not started |
@@ -16,8 +16,8 @@ The spec has no section with this name, so this list comes from its "Done when" 
 phases and benchmark plan. "Human" items are explained in HUMAN_STEPS.md.
 
 - [x] Exclusion constraints in place on room and moderator
-- [ ] `POST /bookings` returns 201 or 409
-- [ ] Idempotency keys make retries safe
+- [x] `POST /bookings` returns 201 or 409
+- [x] Idempotency keys make retries safe
 - [ ] Traces, metrics and logs visible locally, `trace_id` on request logs
 - [ ] A runbook for each of the 3 alarms
 - [ ] Vitest and Playwright pass, coverage at least 80%
@@ -43,9 +43,24 @@ phases and benchmark plan. "Human" items are explained in HUMAN_STEPS.md.
 5. **A booking is the session.** The spec's schema has no sessions table, so none was added.
 6. **Port 5433.** The local database avoids 5432, which is often already in use.
 
+7. **Connections survive a 409.** node-postgres `pool.query()` closes its connection after any
+   error. With the spec's code every 409 opened a new connection, and 5,000 attempts used up the
+   local ports. `createDb` in `src/db.ts` discards a connection only when it is broken. The same
+   5,000 attempts at the database layer went from 3.1 s to 0.13 s.
+8. **Row locks fix the order of waiting.** With the spec's plain insert, a burst on a new slot could
+   deadlock, and Postgres needs 1 s to notice. Copies of one request could also get a 409 for their
+   own booking (12 of 5,000 in an experiment). The insert now locks the room row, then the
+   moderator row, in the same statement. The exclusion constraints still guarantee correctness.
+9. **Status codes the spec leaves open.** A replayed request returns 201 with an
+   `idempotent-replayed` header. A key reused for a different request, or an unknown room or
+   moderator, returns 422. Bad input returns 400.
+10. **Past times are accepted.** The spec's race script uses fixed dates that are already past.
+
 ## Test results
 
 - Phase 1: 11 of 11 Vitest tests pass. Lint and type check are clean.
+- Phase 2: 45 of 45 Vitest tests pass, coverage 100% of lines and 92% of branches. Removing the room
+  constraint, the row locks or the connection reuse each makes a test fail.
 
 ## Open issues
 
@@ -53,4 +68,4 @@ None.
 
 ## Next step
 
-Phase 2: booking API.
+Phase 3: observability.

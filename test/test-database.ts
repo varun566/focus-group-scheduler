@@ -3,7 +3,7 @@ import { config } from "../src/config";
 import { migrate } from "../src/migrate";
 import { seed } from "../src/seed";
 
-function urlFor(name: string): string {
+export function urlFor(name: string): string {
   const url = new URL(config.databaseUrl);
   url.pathname = `/${name}`;
   return url.toString();
