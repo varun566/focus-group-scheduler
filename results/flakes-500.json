@@ -1,0 +1,26 @@
+{
+  "measuredAt": "2026-12-21",
+  "environment": "GitHub Actions, 10 batches of 50 started by hand on one day, not 10 separate nights",
+  "commit": "2566e7c",
+  "runsPerSuite": 500,
+  "vitest": {
+    "tests": 73,
+    "flaky": 0
+  },
+  "playwright": {
+    "tests": 8,
+    "flaky": 0
+  },
+  "batches": [
+    "https://github.com/varun566/focus-group-scheduler/actions/runs/50927747603",
+    "https://github.com/varun566/focus-group-scheduler/actions/runs/50927754880",
+    "https://github.com/varun566/focus-group-scheduler/actions/runs/50927762585",
+    "https://github.com/varun566/focus-group-scheduler/actions/runs/50927769460",
+    "https://github.com/varun566/focus-group-scheduler/actions/runs/50927776899",
+    "https://github.com/varun566/focus-group-scheduler/actions/runs/50927784683",
+    "https://github.com/varun566/focus-group-scheduler/actions/runs/50927791818",
+    "https://github.com/varun566/focus-group-scheduler/actions/runs/50927799380",
+    "https://github.com/varun566/focus-group-scheduler/actions/runs/50927805622",
+    "https://github.com/varun566/focus-group-scheduler/actions/runs/50927812533"
+  ]
+}

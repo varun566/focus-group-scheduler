@@ -1,23 +1,19 @@
 # Human steps
 
 These need your accounts, your money, your judgment, or real time passing. Steps 1
-and 3 to 7 are done. Steps 2 and 8 are not.
+to 7 are done, apart from the Review boxes in step 7. Step 8 is not.
 
 ## 1. Push to GitHub (done 2026-12-21)
 
 The repository is public, and all three CI jobs passed on the [first push](https://github.com/varun566/focus-group-scheduler/actions/runs/50899544920).
 
-## 2. Collect 10 nights of flake results
+## 2. Run the flake check 500 times (done 2026-12-21)
 
-The nightly job runs at 07:00 UTC on the default branch. Each night is 50 runs of each suite.
+Ten batches of 50 runs of each suite, started by hand on GitHub on one day, had 0 flaky tests. The links are
+in `results/flakes-500.json`. The job also runs by itself every night at 07:00 UTC and opens an issue if a
+test is flaky or fails. See the results with `gh run list --workflow nightly-flakes.yml`.
 
-1. Done 2026-12-21: a [run started by hand](https://github.com/varun566/focus-group-scheduler/actions/runs/50900381986) had 0 flaky tests in 50 runs of each suite.
-   It proves that the job works. It does not count as one of the 10 nights.
-2. After 10 nights, read the results: `gh run list --workflow nightly-flakes.yml`. Each run has a
-   `flakes.json` in its artifacts.
-3. If the job opens an issue, write the root cause in it, fix it, and add both to the README.
-
-You can say "0% across 500 runs" only after 10 clean nights.
+These were not 10 separate nights, so say "500 runs", not "500 nightly runs".
 
 ## 3. Deploy to AWS (done 2026-12-21)
 

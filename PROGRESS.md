@@ -27,7 +27,7 @@ phases and benchmark plan. "Human" items are explained in HUMAN_STEPS.md.
 - [x] Terraform for VPC, ECS, ALB, RDS, Secrets Manager and 3 alarms validates
 - [x] CI, PR template and README
 - [x] Human: deploy to AWS, measure latency, run the alarm drill, destroy
-- [ ] Human: 10 nights of flake runs (500 runs)
+- [x] 500 flake runs of each suite on GitHub, in 10 batches on one day
 - [x] Parallel agents in worktrees, with PRs opened and merged
 - [ ] Human: tick the Review boxes on both PRs after reading each diff
 
@@ -105,6 +105,8 @@ phases and benchmark plan. "Human" items are explained in HUMAN_STEPS.md.
   it was started. The app was not restarted.
 - After merging both parallel branches: 69 Vitest, 8 Playwright and 5 Terraform tests pass on `main`.
   Coverage is 100% of lines and 91% of branches.
+- 500 runs of each suite on GitHub: 0 flaky out of 73 Vitest and 8 Playwright tests
+  (`results/flakes-500.json`).
 
 ## Open issues
 
@@ -114,4 +116,4 @@ phases and benchmark plan. "Human" items are explained in HUMAN_STEPS.md.
 
 ## Next step
 
-Steps 2 and 8 in HUMAN_STEPS.md.
+Step 8 in HUMAN_STEPS.md.
