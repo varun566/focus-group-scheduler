@@ -12,6 +12,16 @@ variable "allowed_cidrs" {
   }
 }
 
+variable "certificate_arn" {
+  description = "Optional ACM certificate for HTTPS. It must already be issued, in the same region as the load balancer."
+  type        = string
+  default     = null
+  validation {
+    condition     = var.certificate_arn == null || can(regex("^arn:aws[a-z-]*:acm:[a-z0-9-]+:[0-9]{12}:certificate/[A-Za-z0-9-]+$", var.certificate_arn))
+    error_message = "Use the ARN of an ACM certificate, such as arn:aws:acm:us-east-1:123456789012:certificate/<id>."
+  }
+}
+
 variable "image_tag" {
   type    = string
   default = "latest"
