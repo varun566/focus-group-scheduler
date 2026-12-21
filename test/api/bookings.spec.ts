@@ -66,6 +66,19 @@ test("the schedule shows a booking in the facility's own time", async ({ request
   });
 });
 
+test("a moderator's schedule uses the zone in the request", async ({ request }) => {
+  // Room 8 is in Chicago. 03:00 UTC on December 2 is still December 1 in New York.
+  const late = { start: "2026-12-02T03:00:00Z", end: "2026-12-02T04:00:00Z" };
+  expect((await book(request, { ...slot(8), ...late })).status()).toBe(201);
+  const res = await request.get("/moderators/8/schedule?date=2026-12-01&tz=America/New_York");
+  expect(res.status()).toBe(200);
+  expect(await res.json()).toMatchObject({
+    date: "2026-12-01",
+    timeZone: "America/New_York",
+    bookings: [{ roomId: 8, startLocal: "2026-12-01T21:00:00-06:00" }],
+  });
+});
+
 test("bad input gets a 400", async ({ request }) => {
   const res = await book(request, { ...slot(7), start: "tomorrow" });
   expect(res.status()).toBe(400);

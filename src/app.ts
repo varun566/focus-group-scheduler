@@ -4,6 +4,7 @@ import {
   cancelBooking,
   createBooking,
   getBooking,
+  getModeratorSchedule,
   getSchedule,
   type BookingRequest,
 } from "./bookings";
@@ -13,6 +14,7 @@ import { facilityDate } from "./time";
 const MAX_INT = 2_147_483_647; // Postgres int, so larger ids fail validation, not the query
 const id = { type: "integer", minimum: 1, maximum: MAX_INT };
 const idParams = { type: "object", properties: { id } };
+const date = { type: "string", format: "date" };
 
 const bookingSchema = {
   body: {
@@ -38,6 +40,21 @@ const ERROR_STATUS = {
   unknown_room_or_moderator: 422,
   idempotency_key_reused: 422,
 } as const;
+
+/**
+ * Accepts UTC and Area/City names. Node also knows names like "+05:00" and "CET", but
+ * Postgres reads those differently (reversed sign, no daylight saving time), so the day
+ * would be wrong.
+ */
+function isTimeZone(tz: string): boolean {
+  if (tz !== "UTC" && !tz.includes("/")) return false;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: tz });
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 export function buildApp(db: Db, logger?: FastifyBaseLogger) {
   const app = Fastify(logger ? { loggerInstance: logger } : { logger: false });
@@ -120,7 +137,7 @@ export function buildApp(db: Db, logger?: FastifyBaseLogger) {
     {
       schema: {
         params: idParams,
-        querystring: { type: "object", properties: { date: { type: "string", format: "date" } } },
+        querystring: { type: "object", properties: { date } },
       },
     },
     async (req, reply) => {
@@ -131,6 +148,34 @@ export function buildApp(db: Db, logger?: FastifyBaseLogger) {
       if (!tz) return reply.code(404).send({ error: "not_found" });
       const date = req.query.date ?? facilityDate(new Date(), tz);
       return { date, timeZone: tz, bookings: await getSchedule(db, req.params.id, date) };
+    },
+  );
+
+  // A moderator works in several time zones, so the caller says whose day it is.
+  app.get<{ Params: { id: number }; Querystring: { date?: string; tz: string } }>(
+    "/moderators/:id/schedule",
+    {
+      schema: {
+        params: idParams,
+        querystring: {
+          type: "object",
+          properties: { date, tz: { type: "string", default: "UTC" } },
+        },
+      },
+    },
+    async (req, reply) => {
+      const { tz } = req.query;
+      if (!isTimeZone(tz)) {
+        return reply.code(400).send({
+          error: "invalid_request",
+          message: "tz must be UTC or an IANA name such as America/New_York",
+        });
+      }
+      const { rows } = await db.query("SELECT 1 FROM moderators WHERE id = $1", [req.params.id]);
+      if (!rows[0]) return reply.code(404).send({ error: "not_found" });
+      const date = req.query.date ?? facilityDate(new Date(), tz);
+      const bookings = await getModeratorSchedule(db, req.params.id, date, tz);
+      return { date, timeZone: tz, bookings };
     },
   );
 

@@ -163,6 +163,90 @@ describe("GET /facilities/:id/schedule", () => {
   });
 });
 
+describe("GET /moderators/:id/schedule", () => {
+  const get = (query = "", id = 1) => app.inject(`/moderators/${id}/schedule${query}`);
+  const starts = async (query: string) =>
+    (await get(query)).json<{ bookings: { start: string }[] }>().bookings.map((b) => b.start);
+
+  it("lists bookings at every facility by start, each in its facility's time", async () => {
+    // Booked out of order. Room 32 is in London and room 1 is in New York.
+    await book({ ...slot, start: "2026-12-01T18:00:00Z", end: "2026-12-01T19:00:00Z" });
+    await book({ ...slot, roomId: 32 });
+    const res = await get("?date=2026-12-01");
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject({
+      date: "2026-12-01",
+      timeZone: "UTC",
+      bookings: [
+        { roomId: 32, timeZone: "Europe/London", startLocal: "2026-12-01T14:00:00+00:00" },
+        { roomId: 1, timeZone: "America/New_York", startLocal: "2026-12-01T13:00:00-05:00" },
+      ],
+    });
+  });
+
+  it("leaves out canceled bookings and other moderators", async () => {
+    const { id } = (await book()).json<{ id: string }>();
+    await app.inject({ method: "POST", url: `/bookings/${id}/cancel` });
+    await book({ ...slot, moderatorId: 2 });
+    expect(await starts("?date=2026-12-01")).toEqual([]);
+  });
+
+  it("uses the day in the requested zone, not the facility's day", async () => {
+    // This is the evening of December 1 in New York, but December 2 in UTC.
+    await book({ ...slot, start: "2026-12-02T03:00:00Z", end: "2026-12-02T04:00:00Z" });
+    expect(await starts("?date=2026-12-01")).toHaveLength(0);
+    expect(await starts("?date=2026-12-02")).toHaveLength(1);
+    expect(await starts("?date=2026-12-01&tz=America/New_York")).toHaveLength(1);
+  });
+
+  it("shows a booking that crosses midnight on both days", async () => {
+    await book({ ...slot, start: "2026-12-01T23:30:00Z", end: "2026-12-02T00:30:00Z" });
+    expect(await starts("?date=2026-12-01")).toHaveLength(1);
+    expect(await starts("?date=2026-12-02")).toHaveLength(1);
+  });
+
+  it("defaults to today in the requested zone, using the frozen clock", async () => {
+    // NOW is 12:00 UTC on December 1, which is already December 2 in Kiritimati (UTC+14).
+    expect((await get()).json()).toMatchObject({ date: "2026-12-01", timeZone: "UTC" });
+    expect((await get("?tz=Pacific/Kiritimati")).json()).toMatchObject({
+      date: "2026-12-02",
+      timeZone: "Pacific/Kiritimati",
+    });
+  });
+
+  it.each([
+    // Local midnight to midnight in New York, as UTC hours.
+    ["23", "2026-03-08", "2026-03-08T05", "2026-03-09T03", "2026-03-09T04"],
+    ["25", "2026-11-01", "2026-11-01T04", "2026-11-02T04", "2026-11-02T05"],
+  ])("covers exactly the %s hours of %s", async (_hours, date, first, last, nextDay) => {
+    for (const hour of [first, last, nextDay]) {
+      await book({ ...slot, start: `${hour}:00:00Z`, end: `${hour}:59:00Z` });
+    }
+    expect(await starts(`?date=${date}&tz=America/New_York`)).toEqual([
+      `${first}:00:00.000Z`,
+      `${last}:00:00.000Z`,
+    ]);
+  });
+
+  it.each([
+    ["an unknown zone", "?tz=Mars/Phobos"],
+    ["an empty zone", "?tz="],
+    ["an offset, which Postgres reads with the sign reversed", "?tz=%2B05:00"],
+    ["an abbreviation, which Postgres reads without daylight saving time", "?tz=CET"],
+    ["a date that does not exist", "?date=2026-02-30"],
+  ])("returns 400 for %s", async (_name, query) => {
+    const res = await get(query);
+    expect(res.statusCode).toBe(400);
+    expect(res.json()).toMatchObject({ error: "invalid_request" });
+  });
+
+  it("returns 404 for a moderator that does not exist", async () => {
+    const res = await get("", 999);
+    expect(res.statusCode).toBe(404);
+    expect(res.json()).toEqual({ error: "not_found" });
+  });
+});
+
 describe("health and failures", () => {
   const brokenDb: Db = { query: () => Promise.reject(new Error("secret host unreachable")) };
 

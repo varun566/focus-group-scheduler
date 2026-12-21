@@ -128,17 +128,33 @@ export async function cancelBooking(db: Db, id: string) {
 }
 
 /**
- * Confirmed bookings that overlap one calendar day at the facility. Postgres turns
- * local midnight into an instant, so days of 23 or 25 hours are handled correctly.
+ * Matches confirmed bookings that overlap the calendar day $2 in the zone given as SQL.
+ * Postgres turns local midnight into an instant, so days of 23 or 25 hours are handled
+ * correctly.
  */
+const confirmedOnDay = (zone: string) => `
+  b.status = 'confirmed'
+  AND b.during && tstzrange($2::date::timestamp AT TIME ZONE ${zone},
+                            ($2::date + 1)::timestamp AT TIME ZONE ${zone})`;
+
+/** One day at a facility, in the facility's own zone. */
 export async function getSchedule(db: Db, facilityId: number, date: string) {
   const { rows } = await db.query<BookingRow>(
     `${SELECT_BOOKING}
-     WHERE f.id = $1 AND b.status = 'confirmed'
-       AND b.during && tstzrange($2::date::timestamp AT TIME ZONE f.tz,
-                                 ($2::date + 1)::timestamp AT TIME ZONE f.tz)
+     WHERE f.id = $1 AND ${confirmedOnDay("f.tz")}
      ORDER BY lower(b.during), b.room_id`,
     [facilityId, date],
+  );
+  return rows.map(present);
+}
+
+/** One day for a moderator at every facility. The caller picks the zone of the day. */
+export async function getModeratorSchedule(db: Db, moderatorId: number, date: string, tz: string) {
+  const { rows } = await db.query<BookingRow>(
+    `${SELECT_BOOKING}
+     WHERE b.moderator_id = $1 AND ${confirmedOnDay("$3::text")}
+     ORDER BY lower(b.during)`,
+    [moderatorId, date, tz],
   );
   return rows.map(present);
 }
