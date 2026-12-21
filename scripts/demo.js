@@ -23,6 +23,24 @@ async function post(path, body = {}, headers = {}) {
   return { status: res.status, body: await res.json() };
 }
 
+let resent = 0;
+/**
+ * 500 connections at the same instant are sometimes too many for Docker's port
+ * forwarding, and it drops a few. The key makes it safe to send those again.
+ */
+async function postWithRetry(path, body) {
+  const key = { "idempotency-key": randomBytes(8).toString("hex") };
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await post(path, body, key);
+    } catch (e) {
+      if (attempt === 5) throw e;
+      resent++;
+      await new Promise((resolve) => setTimeout(resolve, 200 * attempt));
+    }
+  }
+}
+
 function show({ status, body }) {
   const detail = body.error ?? `booking ${body.id}, ${body.status}, ${body.startLocal}`;
   console.log(`  ${status}  ${detail}`);
@@ -68,10 +86,11 @@ async function main() {
   await step("5. 500 people ask for one slot at the same moment");
   const contested = freeSlot(3, 3);
   const attempts = await Promise.all(
-    Array.from({ length: 500 }, () => post("/bookings", contested)),
+    Array.from({ length: 500 }, () => postWithRetry("/bookings", contested)),
   );
   const count = (status) => attempts.filter((a) => a.status === status).length;
   console.log(`  ${count(201)} got the room, ${count(409)} were told it is taken`);
+  if (resent) console.log(`  ${resent} dropped connections were sent again safely`);
 
   await step("6. Follow one request through the system");
   const traceId = randomBytes(16).toString("hex");
