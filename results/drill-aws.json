@@ -1,0 +1,25 @@
+{
+  "measuredAt": "2026-12-21T22:55:05Z",
+  "environment": "AWS us-east-2, real CloudWatch alarms, 2 bookings per second of traffic",
+  "cause": "RDS instance stopped, then started",
+  "timeline": {
+    "databaseStopRequested": "22:55:06Z",
+    "readyzFails": "22:55:25Z",
+    "bookingFailureSpikeAlarm": "22:57:25Z",
+    "high5xxRateAlarm": "22:58:45Z",
+    "databaseStartRequested": "22:59:37Z",
+    "highP95LatencyAlarm": "23:00:08Z",
+    "readyzWorksAgain": "23:01:36Z",
+    "bookingFailureSpikeOk": "23:07:25Z",
+    "highP95LatencyOk": "23:08:08Z",
+    "high5xxRateOk": "23:09:45Z"
+  },
+  "secondsFromFirstFailureToFirstAlarm": 120,
+  "secondsFromFirstFailureTo5xxAlarm": 200,
+  "appRestarted": false,
+  "errorsInLogs": {
+    "ECONNREFUSED": 250,
+    "connection timeout": 210,
+    "57P01": 1
+  }
+}

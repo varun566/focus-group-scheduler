@@ -43,6 +43,7 @@ aws ecs update-service --cluster focus-group-scheduler --service focus-group-sch
 
 ## Confirm the fix
 
-`/readyz` returns 200, a test booking returns 201 or 409, and the alarm goes back to OK within about
-5 minutes. The app opens new database connections by itself, so it needs no restart once the
+`/readyz` returns 200, a test booking returns 201 or 409, and the alarm goes back to OK. In the AWS
+drill that took 8 minutes after `/readyz` recovered. `high-p95-latency` fires too during a database
+outage, because requests wait for a connection timeout. The app opens new database connections by itself, so it needs no restart once the
 database is back.

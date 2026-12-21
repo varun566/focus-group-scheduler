@@ -1,7 +1,7 @@
 # Human steps
 
-These need your accounts, your money, your judgment, or real time passing. Step 1 is
-done. The rest are not. Do them in this order.
+These need your accounts, your money, your judgment, or real time passing. Steps 1
+and 3 to 6 are done. Steps 2, 7 and 8 are not.
 
 ## 1. Push to GitHub (done 2026-12-21)
 
@@ -19,7 +19,11 @@ The nightly job runs at 07:00 UTC on the default branch. Each night is 50 runs o
 
 You can say "0% across 500 runs" only after 10 clean nights.
 
-## 3. Deploy to AWS
+## 3. Deploy to AWS (done 2026-12-21)
+
+Steps 3 to 6 stay here in case you want to repeat them. Turn off any VPN first, because only your own
+address is let in and a VPN can change it. A project from AWS's new sign-up is tied to one region, so
+set `region` in `terraform.tfvars` to match it.
 
 This costs money by the hour (load balancer, RDS, Fargate, public IPs), so plan to do steps 3 to 6 in
 one sitting. You need the AWS CLI (`brew install awscli`), signed in to your own account.
@@ -35,8 +39,8 @@ Build and push the image. The tasks run on ARM, which is what an Apple Silicon M
 
 ```bash
 REPO=$(terraform output -raw ecr_repository_url)
-aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin "${REPO%%/*}"
-docker build --platform linux/arm64 -t "$REPO:latest" .. && docker push "$REPO:latest"
+aws ecr get-login-password | docker login --username AWS --password-stdin "${REPO%%/*}"
+docker build --platform linux/arm64 -t "${REPO}:latest" .. && docker push "${REPO}:latest"
 ```
 
 Create everything else. RDS takes several minutes:
@@ -50,7 +54,7 @@ curl "$BASE/readyz"
 `/readyz` must return `{"status":"ready"}`. If it does not, read the `/ecs/focus-group-scheduler/app` log
 group first.
 
-## 4. Measure latency on ECS
+## 4. Measure latency on ECS (done 2026-12-21)
 
 Run this from the repository root. It is the spec's benchmark: 50 requests per second for 5 minutes.
 
@@ -64,7 +68,7 @@ docker run --rm -v "$PWD/load:/load:ro" -e BASE="$BASE" -e DURATION=5m grafana/k
   they should be lower.
 - Write all three in the README. If the p95 is above 150 ms, report that number.
 
-## 5. Alarm drill
+## 5. Alarm drill (done 2026-12-21)
 
 1. Keep traffic running in a second terminal, at a low rate:
 
@@ -94,7 +98,7 @@ docker run --rm -v "$PWD/load:/load:ro" -e BASE="$BASE" -e DURATION=5m grafana/k
 
 6. Save screenshots of the alarm history and one failed trace in X-Ray.
 
-## 6. Destroy the stack
+## 6. Destroy the stack (done 2026-12-21)
 
 ```bash
 terraform -chdir=infra destroy

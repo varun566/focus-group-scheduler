@@ -1,0 +1,29 @@
+{
+  "measuredAt": "2026-12-21T22:46:58Z",
+  "environment": "AWS us-east-2: 1 Fargate task (0.5 vCPU, 1 GB), RDS db.t4g.micro; k6 ran on a laptop over the internet",
+  "requests": 15001,
+  "requestsPerSecond": 49.997511650908656,
+  "created": 15001,
+  "notCreated": 0,
+  "dropped": 0,
+  "durationSeconds": 300.034931833,
+  "latencyMs": {
+    "median": 26.919042,
+    "p95": 104.3145,
+    "p99": 115.908084,
+    "max": 246.8245
+  },
+  "targetP95Ms": 150,
+  "xray": {
+    "traces": 15063,
+    "medianMs": 5.0,
+    "p95Ms": 9.0
+  },
+  "loadBalancerP95MsByMinute": [
+    116.6,
+    17.2,
+    10.2,
+    9.5,
+    10.2
+  ]
+}
