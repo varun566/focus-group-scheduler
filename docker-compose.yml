@@ -26,6 +26,13 @@ services:
       OTEL_METRIC_EXPORT_INTERVAL: "5000"
       OTEL_SEMCONV_STABILITY_OPT_IN: http
     ports: ["127.0.0.1:3000:3000"]
+    # Makes "up --wait" wait until migrations are done and the app answers.
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/readyz"]
+      start_period: 60s
+      start_interval: 1s
+      interval: 30s
+      timeout: 6s
   lgtm: # Grafana on :3001, OTLP on :4318, Prometheus on :9091
     image: grafana/otel-lgtm
     profiles: ["otel"]
