@@ -1,7 +1,7 @@
 # Human steps
 
 These need your accounts, your money, your judgment, or real time passing. Steps 1
-and 3 to 6 are done. Steps 2, 7 and 8 are not.
+and 3 to 7 are done. Steps 2 and 8 are not.
 
 ## 1. Push to GitHub (done 2026-12-21)
 
@@ -50,6 +50,10 @@ terraform apply
 export BASE=$(terraform output -raw url)
 curl "$BASE/readyz"
 ```
+
+If you set `certificate_arn`, point your domain at the load balancer and use it instead, for example
+`export BASE=https://scheduler.example.com`. The certificate does not cover the load balancer's own
+address, so HTTPS requests to it fail.
 
 `/readyz` must return `{"status":"ready"}`. If it does not, read the `/ecs/focus-group-scheduler/app` log
 group first.
@@ -106,23 +110,15 @@ terraform -chdir=infra destroy
 
 Then check in the AWS console that no RDS instance or load balancer is left.
 
-## 7. Run parallel agents and review their work
+## 7. Run parallel agents and review their work (merged 2026-12-21)
 
-The resume says that you ran agents in separate worktrees and reviewed every diff. This repository was
-built by one agent, one phase at a time, so that has not happened yet. These two tasks touch different
-files:
+Two Claude Code agents worked at the same time in separate git worktrees. Each opened a pull request with
+Verified and Not verified sections, and both were merged after CI passed:
 
-```bash
-git worktree add ../sched-moderators -b feat/moderator-schedule && (cd ../sched-moderators && claude)
-git worktree add ../sched-https -b feat/https-listener && (cd ../sched-https && claude)
-```
+- [Optional HTTPS on the load balancer](https://github.com/varun566/focus-group-scheduler/pull/1)
+- [A moderator's schedule for one day](https://github.com/varun566/focus-group-scheduler/pull/2)
 
-- `feat/moderator-schedule`: add `GET /moderators/:id/schedule`, with tests.
-- `feat/https-listener`: add an optional ACM certificate and an HTTPS listener in `infra/`, with a
-  Terraform test.
-
-For each branch, read the whole diff, run the tests yourself, open a pull request and fill in **Verified**
-and **Not verified** honestly. Bring these pull requests to the interview.
+The Review boxes on both pull requests are still unticked. Tick them once you have read each diff.
 
 ## 8. Update the resume
 

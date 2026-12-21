@@ -28,7 +28,8 @@ phases and benchmark plan. "Human" items are explained in HUMAN_STEPS.md.
 - [x] CI, PR template and README
 - [x] Human: deploy to AWS, measure latency, run the alarm drill, destroy
 - [ ] Human: 10 nights of flake runs (500 runs)
-- [ ] Human: parallel agents in worktrees, with diffs reviewed and PRs opened
+- [x] Parallel agents in worktrees, with PRs opened and merged
+- [ ] Human: tick the Review boxes on both PRs after reading each diff
 
 ## Decisions
 
@@ -76,8 +77,8 @@ phases and benchmark plan. "Human" items are explained in HUMAN_STEPS.md.
 20. **The load balancer is not open to everyone.** The API has no login, so `allowed_cidrs` has no
     default and refuses `0.0.0.0/0`.
 21. **AWS runs only while it is being measured.** It uses credits by the hour, so the stack is destroyed after each test.
-22. **One agent built this, one phase at a time,** as instructed. The parallel worktree workflow is still
-    to be done, with real reviews.
+22. **One agent built phases 1 to 5, one phase at a time.** Two agents then worked in parallel worktrees on
+    the HTTPS option and the moderator schedule.
 
 ## Test results
 
@@ -102,8 +103,12 @@ phases and benchmark plan. "Human" items are explained in HUMAN_STEPS.md.
   5 minutes, with 15,001 of 15,001 bookings created. X-Ray p95 was 9 ms. The load balancer's p95 was 117 ms
   in the first minute and about 10 ms after it. Stopping RDS made all 3 alarms fire, and all 3 cleared after
   it was started. The app was not restarted.
+- After merging both parallel branches: 69 Vitest, 8 Playwright and 5 Terraform tests pass on `main`.
+  Coverage is 100% of lines and 91% of branches.
 
 ## Open issues
+
+- `date=0000-01-01` on either schedule returns 500 instead of 400.
 
 - During the race, k6 sees a p95 between 0.65 and 1.4 s, while the app's own p95 is 67 ms. The rest is
   time before the app handles the request, as 500 clients connect to one process at once. At a
@@ -111,4 +116,4 @@ phases and benchmark plan. "Human" items are explained in HUMAN_STEPS.md.
 
 ## Next step
 
-Steps 2, 7 and 8 in HUMAN_STEPS.md.
+Steps 2 and 8 in HUMAN_STEPS.md.
