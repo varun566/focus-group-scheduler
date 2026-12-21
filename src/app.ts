@@ -1,3 +1,4 @@
+import { trace } from "@opentelemetry/api";
 import Fastify, { type FastifyBaseLogger } from "fastify";
 import {
   cancelBooking,
@@ -49,6 +50,15 @@ export function buildApp(db: Db, logger?: FastifyBaseLogger) {
     // The details go to the log. The client gets nothing internal.
     req.log.error({ err: error }, "request failed");
     return reply.code(500).send({ error: "internal_error" });
+  });
+
+  // The HTTP instrumentation cannot see Fastify's routes and names every span "POST".
+  app.addHook("onRequest", (req, _reply, done) => {
+    const route = req.routeOptions.url;
+    if (route) {
+      trace.getActiveSpan()?.updateName(`${req.method} ${route}`).setAttribute("http.route", route);
+    }
+    done();
   });
 
   // Liveness does not check the database. Restarting this process would not fix it.

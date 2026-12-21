@@ -1,0 +1,35 @@
+# Configuration for the ADOT collector sidecar on ECS.
+# The app sends OTLP to localhost. Traces go to X-Ray and metrics to CloudWatch.
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 127.0.0.1:4318
+
+processors:
+  batch:
+    timeout: 5s
+
+exporters:
+  awsxray:
+  awsemf:
+    namespace: FocusGroupScheduler
+    log_group_name: /ecs/focus-group-scheduler/metrics
+    # Without this, the first failure after a deploy is dropped as a baseline.
+    retain_initial_value_of_delta_metric: true
+    dimension_rollup_option: NoDimensionRollup
+    metric_declarations:
+      # The alarm reads the total. The reason shows whether it is conflicts or errors.
+      - dimensions: [[], [reason]]
+        metric_name_selectors: [booking_failures]
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [awsxray]
+    metrics:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [awsemf]

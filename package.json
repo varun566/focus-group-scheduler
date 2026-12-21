@@ -11,13 +11,23 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
+    "start": "node dist/server.js",
+    "dev": "tsx watch src/server.ts",
     "db:up": "docker compose up -d --wait db",
     "db:setup": "tsx src/setup-db.ts",
+    "stack:up": "docker compose --profile otel up -d --build --wait",
+    "stack:down": "docker compose --profile otel down",
+    "check:telemetry": "node scripts/check-telemetry.js",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/auto-instrumentations-node": "^0.85.0",
+    "@opentelemetry/exporter-metrics-otlp-http": "^0.303.0",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.303.0",
+    "@opentelemetry/sdk-metrics": "^3.2.0",
+    "@opentelemetry/sdk-node": "^0.303.0",
     "fastify": "^5.12.10",
     "pg": "^8.23.1",
     "pino": "^10.4.0"

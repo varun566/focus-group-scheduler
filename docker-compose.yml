@@ -12,6 +12,18 @@ services:
       interval: 1s
       timeout: 3s
       retries: 30
+  app: # the production image, sending telemetry to lgtm
+    build: .
+    profiles: ["otel"]
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://scheduler:scheduler@db:5432/scheduler
+      OTEL_SERVICE_NAME: focus-group-scheduler
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://lgtm:4318
+      OTEL_METRIC_EXPORT_INTERVAL: "5000"
+      OTEL_SEMCONV_STABILITY_OPT_IN: http
+    ports: ["127.0.0.1:3000:3000"]
   lgtm: # Grafana on :3001, OTLP on :4318, Prometheus on :9091
     image: grafana/otel-lgtm
     profiles: ["otel"]
