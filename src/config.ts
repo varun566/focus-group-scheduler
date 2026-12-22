@@ -17,5 +17,7 @@ export const config = {
   databaseSsl: process.env.DATABASE_SSL === "true",
   poolMax: Number(process.env.DB_POOL_MAX ?? 20),
   port: Number(process.env.PORT ?? 3000),
+  // Lets anyone delete every booking, so only the local Docker stack turns it on.
+  allowReset: process.env.ALLOW_RESET === "true",
   logLevel: process.env.LOG_LEVEL ?? "info",
 };

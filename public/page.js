@@ -214,7 +214,7 @@ function fail(message) {
   report(0, message);
 }
 
-const CONTROLS = ["facilities", "previous", "date", "next", "moderator", "race", "repeat"];
+const CONTROLS = ["facilities", "previous", "date", "next", "moderator", "race", "repeat", "reset"];
 function setBusy(value) {
   busy = value;
   for (const id of CONTROLS) $(id).disabled = value;
@@ -422,11 +422,28 @@ async function start() {
   $("moderator").append(...options(moderators));
   updateClocks();
   setInterval(updateClocks, 5_000);
-  // Tomorrow, so that every slot is still free to book.
-  const zone = facility().timeZone;
+  $("reset").hidden = !(await load("/features")).reset;
+  await showFirstDay();
+}
+
+/** Tomorrow at the first facility, so that every slot is still free to book. */
+async function showFirstDay() {
+  document.querySelector('[name="facility"]').checked = true;
+  $("moderator").selectedIndex = 0;
   const tomorrow = Date.now() + 24 * HOUR;
-  $("date").value = new Date(tomorrow + zoneOffset(tomorrow, zone)).toISOString().slice(0, 10);
+  const local = tomorrow + zoneOffset(tomorrow, facility().timeZone);
+  $("date").value = new Date(local).toISOString().slice(0, 10);
   await refresh();
+}
+
+async function reset() {
+  const { status, body } = await call("/reset", { method: "POST" });
+  if (status !== 200) throw new Error(body.message ?? body.error);
+  await showFirstDay();
+  for (const step of document.querySelectorAll("#steps .done")) step.classList.remove("done");
+  $("activity").replaceChildren();
+  $("no-activity").hidden = false;
+  explain("", "", "Every booking is cleared. Click an empty slot to book it.");
 }
 
 function show() {
@@ -443,6 +460,12 @@ $("next").onclick = () => moveDay(1);
 $("date").onchange = show;
 $("race").onclick = () => run(race);
 $("repeat").onclick = () => run(repeat);
+$("reset").onclick = () => $("confirm").showModal();
+$("keep").onclick = () => $("confirm").close();
+$("confirm-reset").onclick = () => {
+  $("confirm").close();
+  void run(reset);
+};
 $("close").onclick = () => $("details").close();
 $("cancel").onclick = () => {
   $("details").close();

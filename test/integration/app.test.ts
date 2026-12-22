@@ -275,6 +275,25 @@ describe("the page", () => {
   });
 });
 
+describe("POST /reset", () => {
+  it("does not exist unless it is turned on", async () => {
+    await book();
+    expect((await app.inject("/features")).json()).toEqual({ reset: false });
+    expect((await app.inject({ method: "POST", url: "/reset" })).statusCode).toBe(404);
+    expect(await countBookings()).toBe(1);
+  });
+
+  it("deletes every booking when it is turned on", async () => {
+    const local = buildApp(db, undefined, true);
+    await book();
+    expect((await local.inject("/features")).json()).toEqual({ reset: true });
+    expect((await local.inject({ method: "POST", url: "/reset" })).statusCode).toBe(200);
+    expect(await countBookings()).toBe(0);
+    expect((await book()).statusCode).toBe(201);
+    await local.close();
+  });
+});
+
 describe("health and failures", () => {
   const brokenDb: Db = { query: () => Promise.reject(new Error("secret host unreachable")) };
 

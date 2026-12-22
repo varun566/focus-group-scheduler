@@ -21,7 +21,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:api": "playwright test --project=api",
-    "test:ui": "playwright test --project=ui",
+    "test:ui": "playwright test --project=ui-reset",
     "test:flakes": "scripts/flake-loop.sh",
     "bench:race": "scripts/bench.sh race",
     "bench:latency": "scripts/bench.sh latency",

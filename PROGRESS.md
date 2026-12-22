@@ -112,7 +112,7 @@ phases and benchmark plan. "Human" items are explained in HUMAN_STEPS.md.
   Coverage is 100% of lines and 91% of branches.
 - 500 runs of each suite on GitHub: 0 flaky out of 77 Vitest and 8 API tests, with the page added. An
   earlier 500, before the page, also had 0 (`results/flakes-500.json`).
-- With the page added: 77 Vitest, 8 API and 13 browser tests pass. The browser tests run in CI, but are not
+- With the page added: 79 Vitest, 8 API and 15 browser tests pass. The browser tests run in CI, but are not
   part of the 500 flake runs.
 
 ## Open issues

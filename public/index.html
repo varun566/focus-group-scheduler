@@ -13,6 +13,7 @@
       <div class="intro">
         <h1>Focus Group Session Scheduler</h1>
         <p>Book a room and a moderator in any city. No slot can be double-booked.</p>
+        <button id="reset" type="button" hidden>Reset demo</button>
       </div>
       <fieldset id="facilities">
         <legend class="hidden">Facility</legend>
@@ -83,6 +84,15 @@
         <button id="again" type="button">Try to book it again</button>
         <button id="cancel" class="danger" type="button">Cancel booking</button>
         <button id="close" type="button">Close</button>
+      </div>
+    </dialog>
+
+    <dialog id="confirm" aria-labelledby="confirm-title">
+      <h2 id="confirm-title">Reset the demo?</h2>
+      <p>This deletes every booking, on all days and at all facilities.</p>
+      <div class="buttons">
+        <button id="confirm-reset" class="danger" type="button">Delete all bookings</button>
+        <button id="keep" type="button">Keep them</button>
       </div>
     </dialog>
   </body>

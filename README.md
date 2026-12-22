@@ -37,7 +37,8 @@ npm run check:telemetry   # follows one request through traces, logs and metrics
 ```
 
 Open <http://localhost:3000> for the calendar. Click a slot to book it, click a booking to cancel it or to try
-booking it again, and use the two buttons to send 500 requests for one slot or one request 5 times. The page
+booking it again, and use the two buttons to send 500 requests for one slot or one request 5 times. **Reset demo** deletes every
+booking. It exists only with `ALLOW_RESET=true`, which the local Docker stack sets and AWS does not. The page
 is plain HTML and JavaScript in [public](public) and only calls the API below.
 
 ```bash

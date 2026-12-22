@@ -10,7 +10,7 @@ async function main() {
   // Without a listener, losing an idle connection would crash the process.
   pool.on("error", (err) => logger.error({ err }, "idle database connection lost"));
 
-  const app = buildApp(createDb(pool), logger);
+  const app = buildApp(createDb(pool), logger, config.allowReset);
   await app.listen({ port: config.port, host: "0.0.0.0" });
 
   // ECS sends SIGTERM first. Finish the requests in flight, then exit.

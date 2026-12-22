@@ -21,6 +21,7 @@ services:
       db: { condition: service_healthy }
     environment:
       DATABASE_URL: postgres://scheduler:scheduler@db:5432/scheduler
+      ALLOW_RESET: "true" # shows the Reset button; never set this on a public server
       OTEL_SERVICE_NAME: focus-group-scheduler
       OTEL_EXPORTER_OTLP_ENDPOINT: http://lgtm:4318
       OTEL_METRIC_EXPORT_INTERVAL: "5000"

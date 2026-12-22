@@ -59,7 +59,7 @@ function isTimeZone(tz: string): boolean {
   }
 }
 
-export function buildApp(db: Db, logger?: FastifyBaseLogger) {
+export function buildApp(db: Db, logger?: FastifyBaseLogger, allowReset = false) {
   const app = Fastify(logger ? { loggerInstance: logger } : { logger: false });
 
   app.setErrorHandler((error: Error & { statusCode?: number }, req, reply) => {
@@ -187,6 +187,15 @@ export function buildApp(db: Db, logger?: FastifyBaseLogger) {
       return { date, timeZone: tz, bookings };
     },
   );
+
+  // The page shows its Reset button only where the route below exists.
+  app.get("/features", () => ({ reset: allowReset }));
+  if (allowReset) {
+    app.post("/reset", async () => {
+      await db.query("TRUNCATE bookings RESTART IDENTITY");
+      return { status: "reset" };
+    });
+  }
 
   servePage(app);
   return app;

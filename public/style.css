@@ -99,6 +99,15 @@ main {
 .intro p {
   color: #b9d5da;
 }
+#reset {
+  margin-left: auto;
+  color: #fff;
+  background: none;
+  border-color: #7fa6ae;
+}
+#reset:hover {
+  background: rgb(255 255 255 / 17%);
+}
 #facilities {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
