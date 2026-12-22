@@ -19,7 +19,7 @@ measured on an Apple M4 Pro with the Docker stack in this repository.
 | p95 booking latency, 50 requests/s, local     | under 150 ms   | 5.2 ms (3,001 bookings in 60 s)                                               | [latency-local.json](results/latency-local.json) |
 | p95 booking latency, 50 requests/s, AWS       | under 150 ms   | 104 ms from a laptop, 9 ms in X-Ray (15,001 bookings in 5 min)                | [latency-ecs.json](results/latency-ecs.json)     |
 | Flaky tests, 50 local runs of each suite      | 0              | 0 of 63 tests                                                                 | [flakes.json](results/flakes.json)               |
-| Flaky tests, 500 runs of each suite on GitHub | 0              | 0 of 81 tests, in 10 batches on one day                                       | [flakes-500.json](results/flakes-500.json)       |
+| Flaky tests, 500 runs of each suite on GitHub | 0              | 0 of 85 tests, in 10 batches on one day                                       | [flakes-500.json](results/flakes-500.json)       |
 | Database outage, local                        | recovers       | error rate over 1% after 9.1 s, bookings work 0.5 s after the database starts | [drill-local.json](results/drill-local.json)     |
 | Database outage, AWS                          | alarms fire    | all 3 fired, the first 2 min after bookings failed; no app restart            | [drill-aws.json](results/drill-aws.json)         |
 
@@ -122,6 +122,7 @@ carries the `trace_id`. The runbooks are in [docs/runbooks](docs/runbooks).
 - There is no login, so Terraform refuses to open the load balancer to the whole internet.
 - All facilities, rooms and moderators are synthetic, from [src/seed.ts](src/seed.ts).
 - The load balancer uses plain HTTP by default, because HTTPS needs a domain name. Setting `certificate_arn` to an existing ACM certificate turns on HTTPS, which has not been tried on AWS yet.
+- On a Mac with Docker Desktop, 2 of about 450 later runs of the suites each had one test stall for 5 seconds and time out. The cause is not proven. See [PROGRESS.md](PROGRESS.md).
 - When 500 clients connect at the same instant, some wait about a second before the app gets to them.
 
 More detail is in [PROGRESS.md](PROGRESS.md), including every decision that differs from the build plan.

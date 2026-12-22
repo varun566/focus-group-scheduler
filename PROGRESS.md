@@ -110,8 +110,8 @@ phases and benchmark plan. "Human" items are explained in HUMAN_STEPS.md.
   it was started. The app was not restarted.
 - After merging both parallel branches: 69 Vitest, 8 Playwright and 5 Terraform tests pass on `main`.
   Coverage is 100% of lines and 91% of branches.
-- 500 runs of each suite on GitHub: 0 flaky out of 73 Vitest and 8 Playwright tests
-  (`results/flakes-500.json`).
+- 500 runs of each suite on GitHub: 0 flaky out of 77 Vitest and 8 API tests, with the page added. An
+  earlier 500, before the page, also had 0 (`results/flakes-500.json`).
 - With the page added: 77 Vitest, 8 API and 11 browser tests pass. The browser tests run in CI, but are not
   part of the 500 flake runs.
 
@@ -120,6 +120,12 @@ phases and benchmark plan. "Human" items are explained in HUMAN_STEPS.md.
 - During the race, k6 sees a p95 between 0.65 and 1.4 s, while the app's own p95 is 67 ms. The rest is
   time before the app handles the request, as 500 clients connect to one process at once. At a
   steady 50 requests per second the p95 is about 5 ms.
+
+- Two local runs out of about 450 each had one test time out after 5 s: the migration test, and the API test
+  that sends one request 10 times. Postgres logged no lock wait, deadlock or error. A database connection
+  that Docker Desktop accepts but never passes on would look the same, because the app gives up on a
+  connection after 5 s. That is the likely cause, but it is not proven: 400 more local runs with every
+  connection and query timed had no stall, and neither did 1,000 runs on GitHub, which has no Docker Desktop.
 
 ## Next step
 
