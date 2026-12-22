@@ -9,6 +9,7 @@ import {
   type BookingRequest,
 } from "./bookings";
 import type { Db } from "./db";
+import { servePage } from "./page";
 import { facilityDate } from "./time";
 
 const MAX_INT = 2_147_483_647; // Postgres int, so larger ids fail validation, not the query
@@ -134,6 +135,11 @@ export function buildApp(db: Db, logger?: FastifyBaseLogger) {
     return rows;
   });
 
+  app.get("/moderators", async () => {
+    const { rows } = await db.query("SELECT id, name FROM moderators ORDER BY id");
+    return rows;
+  });
+
   // Without ?date this shows today, meaning today at the facility and not on the server.
   app.get<{ Params: { id: number }; Querystring: { date?: string } }>(
     "/facilities/:id/schedule",
@@ -182,5 +188,6 @@ export function buildApp(db: Db, logger?: FastifyBaseLogger) {
     },
   );
 
+  servePage(app);
   return app;
 }

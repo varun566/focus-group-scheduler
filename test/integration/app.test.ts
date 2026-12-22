@@ -255,6 +255,26 @@ describe("GET /moderators/:id/schedule", () => {
   });
 });
 
+describe("the page", () => {
+  it.each([
+    ["/", "text/html", "<title>Focus Group Session Scheduler</title>"],
+    ["/page.js", "text/javascript", "postBooking"],
+    ["/style.css", "text/css", "#calendar"],
+  ])("serves %s", async (url, type, content) => {
+    const res = await app.inject(url);
+    expect(res.statusCode).toBe(200);
+    expect(res.headers["content-type"]).toContain(type);
+    expect(res.headers["content-security-policy"]).toContain("default-src 'self'");
+    expect(res.body).toContain(content);
+  });
+
+  it("lists every moderator to choose from", async () => {
+    const moderators = (await app.inject("/moderators")).json<unknown[]>();
+    expect(moderators).toHaveLength(40);
+    expect(moderators[0]).toEqual({ id: 1, name: "Moderator 1" });
+  });
+});
+
 describe("health and failures", () => {
   const brokenDb: Db = { query: () => Promise.reject(new Error("secret host unreachable")) };
 

@@ -32,9 +32,13 @@ You need Docker and Node.js 22.
 
 ```bash
 npm ci
-npm run stack:up          # app :3000, Postgres :5433, Grafana :3001
+npm run stack:up          # page and API :3000, Postgres :5433, Grafana :3001
 npm run check:telemetry   # follows one request through traces, logs and metrics
 ```
+
+Open <http://localhost:3000> for the calendar. Click a slot to book it, click a booking to cancel it or to try
+booking it again, and use the two buttons to send 500 requests for one slot or one request 5 times. The page
+is plain HTML and JavaScript in [public](public) and only calls the API below.
 
 ```bash
 curl -X POST localhost:3000/bookings \
@@ -44,16 +48,17 @@ curl -X POST localhost:3000/bookings \
 
 Send it again and you get the same booking. Send it with another key and you get a 409.
 
-| Command                 | What it does                                            |
-| ----------------------- | ------------------------------------------------------- |
-| `npm run test:coverage` | Unit and integration tests. Fails below 80% coverage.   |
-| `npm run test:api`      | Playwright API tests against a real server              |
-| `npm run bench:race`    | 5,000 attempts on 50 slots, then counts overlaps        |
-| `npm run bench:latency` | 50 requests per second for 60 seconds                   |
-| `npm run demo`          | A guided demo. Press Enter for each step.               |
-| `npm run drill`         | Stops the database and checks detection and recovery    |
-| `npm run test:flakes`   | Both suites 50 times. Set `JOBS=5` to run five at once. |
-| `npm run stack:down`    | Stops everything                                        |
+| Command                 | What it does                                                               |
+| ----------------------- | -------------------------------------------------------------------------- |
+| `npm run test:coverage` | Unit and integration tests. Fails below 80% coverage.                      |
+| `npm run test:api`      | Playwright API tests against a real server                                 |
+| `npm run test:ui`       | Playwright tests of the page. First run `npx playwright install chromium`. |
+| `npm run bench:race`    | 5,000 attempts on 50 slots, then counts overlaps                           |
+| `npm run bench:latency` | 50 requests per second for 60 seconds                                      |
+| `npm run demo`          | A guided demo. Press Enter for each step.                                  |
+| `npm run drill`         | Stops the database and checks detection and recovery                       |
+| `npm run test:flakes`   | Both suites 50 times. Set `JOBS=5` to run five at once.                    |
+| `npm run stack:down`    | Stops everything                                                           |
 
 The benchmarks clear the bookings in the local database first.
 
@@ -65,6 +70,7 @@ The benchmarks clear the bookings in the local database first.
 | `GET /bookings/:id`                      | 200, 404                                                                                               |
 | `POST /bookings/:id/cancel`              | 200, 404. The slot is free again at once.                                                              |
 | `GET /facilities`                        | Facilities and their rooms                                                                             |
+| `GET /moderators`                        | Moderators                                                                                             |
 | `GET /facilities/:id/schedule?date=`     | One day in the facility's time zone. The default is today there.                                       |
 | `GET /moderators/:id/schedule?date=&tz=` | One day of a moderator's bookings at all facilities, 400, 404. The defaults are today and `UTC`.       |
 | `GET /healthz`, `GET /readyz`            | Process is up, database is reachable                                                                   |

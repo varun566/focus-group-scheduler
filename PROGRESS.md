@@ -80,6 +80,11 @@ phases and benchmark plan. "Human" items are explained in HUMAN_STEPS.md.
 22. **One agent built phases 1 to 5, one phase at a time.** Two agents then worked in parallel worktrees on
     the HTTPS option and the moderator schedule.
 
+23. **A calendar page, added after the plan was finished.** It is three static files served by the app, with no
+    framework or build step. It uses the public API, plus a new `GET /moderators`. Browsers send about 6
+    requests at a time, so its 500-request button is a demonstration. The race benchmark is the real
+    concurrency test.
+
 ## Test results
 
 - Phase 1: 11 of 11 Vitest tests pass. Lint and type check are clean.
@@ -107,6 +112,8 @@ phases and benchmark plan. "Human" items are explained in HUMAN_STEPS.md.
   Coverage is 100% of lines and 91% of branches.
 - 500 runs of each suite on GitHub: 0 flaky out of 73 Vitest and 8 Playwright tests
   (`results/flakes-500.json`).
+- With the page added: 77 Vitest, 8 API and 11 browser tests pass. The browser tests run in CI, but are not
+  part of the 500 flake runs.
 
 ## Open issues
 

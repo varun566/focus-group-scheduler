@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Focus Group Session Scheduler</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/page.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Focus Group Session Scheduler</h1>
+      <div class="filters">
+        <span
+          ><label for="facility">Facility</label>
+          <select id="facility"></select
+        ></span>
+        <span><label for="date">Day</label> <input id="date" type="date" required /></span>
+        <span
+          ><label for="moderator">Moderator</label>
+          <select id="moderator"></select
+        ></span>
+      </div>
+    </header>
+
+    <main>
+      <section aria-labelledby="day-title">
+        <h2 id="day-title">Loading…</h2>
+        <p id="zone" class="hint"></p>
+        <div class="scroll"><div id="calendar"></div></div>
+      </section>
+
+      <aside>
+        <section>
+          <h2>Try to break it</h2>
+          <button id="race" class="action" type="button">Send 500 requests for one slot</button>
+          <p class="hint">
+            From many moderators, for the next free slot. A browser sends about 6 at a time;
+            <code>npm run demo</code> sends all 500 at once.
+          </p>
+          <button id="repeat" class="action" type="button">Send the same request 5 times</button>
+          <p class="hint">Like an app that retries after a lost connection.</p>
+          <div id="result" role="status"></div>
+        </section>
+        <section>
+          <h2>Activity</h2>
+          <ol id="activity"></ol>
+          <p id="no-activity" class="hint">Click an empty slot to book it.</p>
+        </section>
+      </aside>
+    </main>
+
+    <dialog id="details" aria-labelledby="details-title">
+      <h2 id="details-title"></h2>
+      <p id="details-text"></p>
+      <div class="buttons">
+        <button id="again" type="button">Try to book it again</button>
+        <button id="cancel" class="danger" type="button">Cancel booking</button>
+        <button id="close" type="button">Close</button>
+      </div>
+    </dialog>
+  </body>
+</html>

@@ -35,6 +35,8 @@ jobs:
       - run: npm run typecheck
       - run: npm run test:coverage # fails below 80%
       - run: npm run test:api
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:ui
 
   infra:
     runs-on: ubuntu-latest

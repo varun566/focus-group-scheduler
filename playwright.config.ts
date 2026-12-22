@@ -6,14 +6,18 @@ const port = Number(process.env.API_TEST_PORT ?? 3110);
 const database = `scheduler_api_${port}`; // teardown.ts drops it
 
 export default defineConfig({
-  testDir: "test/api",
+  // The page tests need a browser: npx playwright install chromium
+  projects: [
+    { name: "api", testDir: "test/api" },
+    { name: "ui", testDir: "test/ui" },
+  ],
   globalTeardown: "./test/api/teardown.ts",
   fullyParallel: true,
   // A retry would hide exactly the flakiness this project measures.
   retries: 0,
   forbidOnly: Boolean(process.env.CI),
   reporter: "list",
-  use: { baseURL: `http://localhost:${port}` },
+  use: { baseURL: `http://localhost:${port}`, actionTimeout: 5_000 },
   webServer: {
     command:
       `node --import tsx test/api/create-database.ts ${database} && ` +
