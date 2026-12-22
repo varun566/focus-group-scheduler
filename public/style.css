@@ -1,14 +1,18 @@
 :root {
   color-scheme: light;
-  --ink: #1d2733;
-  --muted: #586575;
-  --line: #dbe1e8;
-  --ground: #f4f6f8;
-  --booked: #17616b;
-  --refused: #ad2f23;
-  --hour: 44px;
+  --ink: #14313a;
+  --muted: #55707a;
+  --line: #d6e2e5;
+  --ground: #eaf1f2;
+  --deep: #0c3b45;
+  --yes: #0b7a53;
+  --no: #c2321f;
+  --sun: #ffbf3f;
+  --hour: 42px;
   font:
-    15px/1.45 system-ui,
+    15px/1.45 "Avenir Next",
+    "Segoe UI",
+    system-ui,
     sans-serif;
   color: var(--ink);
   background: var(--ground);
@@ -20,39 +24,38 @@ body,
 h1,
 h2,
 p,
-ol {
+ol,
+fieldset {
   margin: 0;
   padding: 0;
+  border: 0;
+}
+ol {
+  list-style: none;
 }
 h1 {
-  font-size: 20px;
+  font-size: 24px;
+  letter-spacing: -0.01em;
 }
 h2 {
-  font-size: 16px;
+  font-size: 17px;
 }
 .hint {
   color: var(--muted);
   font-size: 13px;
 }
-
-header {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 32px;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 24px;
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.card {
+  margin-top: 8px;
   background: #fff;
-  border-bottom: 1px solid var(--line);
-}
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-.filters label {
-  color: var(--muted);
-  font-size: 13px;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgb(12 59 69 / 14%);
 }
 select,
 input,
@@ -60,9 +63,9 @@ button {
   font: inherit;
   color: var(--ink);
   background: #fff;
-  border: 1px solid #b9c3ce;
-  border-radius: 6px;
-  padding: 7px 10px;
+  border: 1px solid #b5c8cd;
+  border-radius: 8px;
+  padding: 6px 10px;
 }
 button {
   cursor: pointer;
@@ -71,30 +74,113 @@ button:disabled {
   cursor: default;
 }
 :focus-visible {
-  outline: 3px solid #e0a126;
+  outline: 3px solid var(--sun);
   outline-offset: 1px;
+}
+
+/* --- Header: every facility with its own clock */
+header {
+  padding: 18px 28px 20px;
+  color: #fff;
+  background: var(--deep);
+}
+.intro,
+#facilities,
+main {
+  max-width: 1400px;
+  margin-inline: auto;
+}
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+  align-items: baseline;
+}
+.intro p {
+  color: #b9d5da;
+}
+#facilities {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+.facility {
+  position: relative;
+  padding: 8px 12px 9px;
+  background: rgb(255 255 255 / 9%);
+  border-radius: 10px;
+  cursor: pointer;
+}
+.facility:hover {
+  background: rgb(255 255 255 / 17%);
+}
+.facility:has(:checked) {
+  color: var(--ink);
+  background: var(--sun);
+}
+.facility:has(:focus-visible) {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.facility input {
+  position: absolute;
+  opacity: 0;
+}
+.facility span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.facility .city {
+  font-weight: 600;
+}
+.facility .now {
+  font-size: 20px;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.facility .name {
+  font-size: 12px;
+  opacity: 0.85;
 }
 
 main {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 320px;
-  gap: 24px;
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 18px 24px;
+  grid-template-columns: minmax(0, 1fr) 372px;
+  gap: 28px;
+  max-width: 1456px; /* the header's 1400px plus this padding */
+  padding: 18px 28px 28px;
+}
+
+/* --- Calendar */
+.toolbar,
+.controls,
+.day,
+.who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.toolbar {
+  gap: 10px 24px;
+  justify-content: space-between;
+}
+.controls {
+  gap: 8px 18px;
 }
 .scroll {
   margin-top: 10px;
   overflow-x: auto;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgb(12 59 69 / 14%);
 }
-
-/* One column of hour labels, then one column for each room. */
 #calendar {
   display: grid;
-  grid-template-columns: 76px repeat(var(--rooms, 4), minmax(120px, 1fr));
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  grid-template-columns: 76px repeat(var(--rooms, 4), minmax(140px, 1fr));
 }
 .room-name {
   padding: 8px;
@@ -104,7 +190,7 @@ main {
 }
 .hour {
   height: var(--hour);
-  padding: 3px 8px 0 0;
+  padding: 3px 10px 0 0;
   color: var(--muted);
   font-size: 12px;
   text-align: right;
@@ -126,94 +212,199 @@ main {
   border-radius: 0;
 }
 .slot:disabled {
-  background: var(--ground);
+  background: #f3f7f8;
 }
 .slot:not(:disabled):is(:hover, :focus-visible) {
-  color: var(--booked);
-  background: #e3f0f1;
+  color: var(--deep);
+  font-weight: 600;
+  background: #fff0cc;
 }
 .booking {
   position: absolute;
-  left: 3px;
-  right: 3px;
+  left: 4px;
+  right: 4px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
   overflow: hidden;
-  padding: 2px 8px;
+  padding: 0 8px;
   color: #fff;
   font-size: 13px;
-  line-height: 1.3;
+  line-height: 1.25;
   text-align: left;
-  background: var(--booked);
+  /* --hue is set for each moderator, so one person has one color everywhere. */
+  background: oklch(0.46 0.1 var(--hue));
   border: 0;
 }
-.booking span {
+.booking:hover {
+  background: oklch(0.4 0.1 var(--hue));
+}
+.booking .who-text span {
   display: block;
   white-space: nowrap;
 }
+.booking .who-text span:first-child {
+  font-weight: 600;
+}
+.badge {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 26px;
+  text-align: center;
+  background: rgb(255 255 255 / 22%);
+  border-radius: 50%;
+}
 .booking.new {
-  animation: arrive 1.6s ease-out;
+  animation: arrive 0.45s cubic-bezier(0.2, 1.5, 0.5, 1);
+}
+.booking.clash {
+  outline: 3px solid var(--no);
+  outline-offset: 1px;
+  animation: shake 0.4s;
+}
+/* The id makes this win over the hover color above. */
+#calendar .slot.refused {
+  color: var(--no);
+  font-weight: 600;
+  background: #fde3df;
 }
 @keyframes arrive {
   from {
-    box-shadow: 0 0 0 6px #e0a126;
+    opacity: 0;
+    transform: scale(0.8);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .booking.new {
-    animation: none;
-    outline: 3px solid #e0a126;
+@keyframes shake {
+  25%,
+  75% {
+    transform: translateX(-5px);
+  }
+  50% {
+    transform: translateX(5px);
   }
 }
 
+/* --- Side column */
 aside {
   display: grid;
-  gap: 24px;
+  gap: 20px;
   align-content: start;
 }
-.action {
-  width: 100%;
-  margin-top: 12px;
-  color: #fff;
-  font-weight: 600;
-  background: var(--ink);
-  border-color: var(--ink);
+#result {
+  min-height: 92px;
+  padding: 14px 16px;
+  border-left: 6px solid #b5c8cd;
 }
-.action:disabled {
-  opacity: 0.55;
+#result.yes {
+  border-color: var(--yes);
 }
-aside .hint {
-  margin-top: 5px;
+#result.no {
+  border-color: var(--no);
 }
-#result:not(:empty) {
-  margin-top: 14px;
-  padding: 12px;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+#verdict:not(:empty) {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.yes #verdict,
+.good {
+  color: var(--yes);
+}
+.no #verdict,
+.bad {
+  color: var(--no);
 }
 .tally {
   display: flex;
-  gap: 24px;
+  gap: 28px;
 }
 .tally strong {
   display: block;
-  font-size: 32px;
-  line-height: 1.1;
+  font-size: 38px;
+  line-height: 1.05;
   font-variant-numeric: tabular-nums;
 }
-.good {
-  color: var(--booked);
+.dots {
+  display: grid;
+  grid-template-columns: repeat(var(--columns, 40), 1fr);
+  gap: 2px;
+  margin: 10px 0;
 }
-.bad {
-  color: var(--refused);
+.dots i {
+  aspect-ratio: 1;
+  background: #dbe6e8;
+  border-radius: 50%;
 }
-#activity {
-  list-style: none;
+.dots i.refused {
+  background: #e58d80;
 }
+.dots i.booked {
+  background: var(--yes);
+  outline: 3px solid var(--yes);
+}
+.dots.few {
+  grid-template-columns: repeat(5, 22px);
+  gap: 10px;
+}
+
+#steps {
+  counter-reset: step;
+  padding: 4px 16px;
+}
+#steps li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 7px 0;
+  line-height: 1.3;
+  counter-increment: step;
+}
+#steps li + li {
+  border-top: 1px solid var(--line);
+}
+#steps li::before {
+  content: counter(step);
+  flex: none;
+  width: 24px;
+  height: 24px;
+  color: var(--deep);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 24px;
+  text-align: center;
+  background: var(--ground);
+  border-radius: 50%;
+}
+#steps li.done::before {
+  content: "✓" / "Done";
+  color: #fff;
+  background: var(--yes);
+}
+#steps button {
+  flex: 1;
+  color: #fff;
+  font-weight: 600;
+  background: var(--deep);
+  border-color: var(--deep);
+}
+#steps button:hover {
+  background: #14535f;
+}
+#steps button:disabled {
+  opacity: 0.55;
+}
+
 #activity li {
   display: flex;
   gap: 10px;
-  padding: 7px 0;
-  border-bottom: 1px solid var(--line);
+  padding: 5px 0;
+  font-size: 14px;
+}
+#activity li + li {
+  border-top: 1px solid var(--line);
 }
 #activity b {
   min-width: 28px;
@@ -221,13 +412,14 @@ aside .hint {
 }
 
 dialog {
-  width: min(440px, 92vw);
-  padding: 20px;
+  width: min(460px, 92vw);
+  padding: 22px;
+  color: var(--ink);
   border: 0;
-  border-radius: 10px;
+  border-radius: 14px;
 }
 dialog::backdrop {
-  background: rgb(29 39 51 / 45%);
+  background: rgb(12 59 69 / 55%);
 }
 .buttons {
   display: flex;
@@ -237,13 +429,31 @@ dialog::backdrop {
 }
 .danger {
   color: #fff;
-  background: var(--refused);
-  border-color: var(--refused);
+  background: var(--no);
+  border-color: var(--no);
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1100px) {
+  #facilities {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
   main {
     grid-template-columns: minmax(0, 1fr);
     padding: 16px;
+  }
+  header {
+    padding: 16px;
+  }
+}
+@media (max-width: 560px) {
+  #facilities {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .booking {
+    animation: none !important;
   }
 }

@@ -10,43 +10,68 @@
   </head>
   <body>
     <header>
-      <h1>Focus Group Session Scheduler</h1>
-      <div class="filters">
-        <span
-          ><label for="facility">Facility</label>
-          <select id="facility"></select
-        ></span>
-        <span><label for="date">Day</label> <input id="date" type="date" required /></span>
-        <span
-          ><label for="moderator">Moderator</label>
-          <select id="moderator"></select
-        ></span>
+      <div class="intro">
+        <h1>Focus Group Session Scheduler</h1>
+        <p>Book a room and a moderator in any city. No slot can be double-booked.</p>
       </div>
+      <fieldset id="facilities">
+        <legend class="hidden">Facility</legend>
+      </fieldset>
     </header>
 
     <main>
       <section aria-labelledby="day-title">
-        <h2 id="day-title">Loading…</h2>
-        <p id="zone" class="hint"></p>
+        <div class="toolbar">
+          <div>
+            <h2 id="day-title">Loading…</h2>
+            <p id="zone" class="hint"></p>
+          </div>
+          <div class="controls">
+            <span class="day">
+              <button id="previous" type="button" aria-label="Previous day">‹</button>
+              <label class="hidden" for="date">Day</label>
+              <input id="date" type="date" required />
+              <button id="next" type="button" aria-label="Next day">›</button>
+            </span>
+            <span class="who">
+              <label for="moderator">Book with</label>
+              <select id="moderator"></select>
+            </span>
+          </div>
+        </div>
         <div class="scroll"><div id="calendar"></div></div>
       </section>
 
       <aside>
-        <section>
-          <h2>Try to break it</h2>
-          <button id="race" class="action" type="button">Send 500 requests for one slot</button>
-          <p class="hint">
-            From many moderators, for the next free slot. A browser sends about 6 at a time;
-            <code>npm run demo</code> sends all 500 at once.
-          </p>
-          <button id="repeat" class="action" type="button">Send the same request 5 times</button>
-          <p class="hint">Like an app that retries after a lost connection.</p>
-          <div id="result" role="status"></div>
+        <section aria-labelledby="happened">
+          <h2 id="happened">What just happened</h2>
+          <div id="result" class="card">
+            <p id="verdict"></p>
+            <div id="picture"></div>
+            <p id="explanation" role="status">Nothing yet. Click an empty slot to book it.</p>
+          </div>
         </section>
-        <section>
-          <h2>Activity</h2>
+
+        <section aria-labelledby="try">
+          <h2 id="try">Try to double-book it</h2>
+          <ol id="steps" class="card">
+            <li data-step="book">Click an empty slot to book it</li>
+            <li data-step="again">Click that booking and try to book it again</li>
+            <li data-step="moderator">Book the same moderator in another room at the same time</li>
+            <li data-step="cancel">Click the booking and cancel it</li>
+            <li data-step="race">
+              <button id="race" type="button">Send 500 requests for one slot</button>
+            </li>
+            <li data-step="repeat">
+              <button id="repeat" type="button">Send the same request 5 times</button>
+            </li>
+          </ol>
+        </section>
+
+        <section aria-labelledby="log">
+          <h2 id="log">History</h2>
           <ol id="activity"></ol>
-          <p id="no-activity" class="hint">Click an empty slot to book it.</p>
+          <p id="no-activity" class="hint">Every answer from the server is listed here.</p>
         </section>
       </aside>
     </main>
