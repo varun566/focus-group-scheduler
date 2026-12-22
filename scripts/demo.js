@@ -3,7 +3,8 @@
 const { randomBytes, randomInt } = require("node:crypto");
 const { createInterface } = require("node:readline");
 
-const APP = "http://localhost:3000";
+// Not "localhost": Node 18 can read that as ::1, where the app does not listen.
+const APP = "http://127.0.0.1:3000";
 const HOUR = 3_600_000;
 const lines = createInterface({ input: process.stdin });
 const nextLine = lines[Symbol.asyncIterator]();
